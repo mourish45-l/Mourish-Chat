@@ -3,96 +3,114 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Mourish Private | Secure Chat</title>
+    <title>Mourish Secure | Passkeys</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
     <style>
-        :root { --md-primary: #0061a4; --md-surface: #f8faff; }
-        body { background: var(--md-surface); font-family: 'Roboto', sans-serif; height: 100dvh; overflow: hidden; margin: 0; }
-        .md3-card { background: white; border-radius: 32px; box-shadow: 0 10px 40px rgba(0,0,0,0.08); }
-        .input-field { background: #f1f3f4; border-radius: 16px; padding: 16px; width: 100%; outline: none; border: 2px solid transparent; transition: 0.3s; }
-        .input-field:focus { border-color: var(--md-primary); background: white; }
-        .btn-main { background: var(--md-primary); color: white; border-radius: 100px; padding: 16px; font-weight: 700; width: 100%; transition: 0.2s; }
-        .btn-main:active { transform: scale(0.96); }
-        .status-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid white; position: absolute; bottom: 4px; right: 2px; }
-        .online { background: #4caf50; }
-        .offline { background: #9e9e9e; }
-        .chat-bubble-me { background: #0061a4; color: white; border-radius: 20px 20px 4px 20px; align-self: flex-end; }
-        .chat-bubble-them { background: #ffffff; color: #1a1c1e; border-radius: 20px 20px 20px 4px; border: 1px solid #e1e3e8; align-self: flex-start; }
-        .hidden { display: none !important; }
-
-        @media (max-width: 640px) {
-            #sidebar { width: 100%; }
-            #chat-window { position: fixed; inset: 0; z-index: 50; display: none; background: #f8faff; }
-            #chat-window.active { display: flex; }
+        :root { 
+            --md-sys-color-primary: #0061a4; 
+            --md-sys-color-surface: #f8faff; 
+            --md-sys-color-secondary-container: #d1e4ff;
         }
+        body { background: var(--md-sys-color-surface); font-family: 'Roboto', sans-serif; height: 100dvh; overflow: hidden; margin: 0; }
+        
+        .md3-card { background: white; border-radius: 28px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .input-field { background: #f1f3f4; border-radius: 16px; padding: 16px; width: 100%; outline: none; border: 2px solid transparent; transition: 0.3s; }
+        .input-field:focus { border-color: var(--md-sys-color-primary); background: white; }
+        
+        .btn-main { background: var(--md-sys-color-primary); color: white; border-radius: 100px; padding: 16px; font-weight: 600; width: 100%; transition: 0.2s; }
+        .btn-tonal { background: var(--md-sys-color-secondary-container); color: #001d36; border-radius: 100px; padding: 12px; font-weight: 600; width: 100%; }
+
+        .md3-fab { position: absolute; bottom: 24px; right: 24px; background: var(--md-sys-color-secondary-container); color: #001d36; border-radius: 16px; padding: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+
+        .typing-dot { width: 4px; height: 4px; background: var(--md-sys-color-primary); border-radius: 50%; animation: bounce 1.4s infinite ease-in-out; }
+        @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1.0); } }
+
+        .chat-bubble-me { background: var(--md-sys-color-primary); color: white; border-radius: 20px 20px 4px 20px; align-self: flex-end; }
+        .chat-bubble-them { background: white; border-radius: 20px 20px 20px 4px; border: 1px solid #e1e3e8; align-self: flex-start; }
+        
+        .hidden { display: none !important; }
+        .md3-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; items-center justify-center z-[200] p-4; }
+        .md3-modal.active { display: flex; }
     </style>
 </head>
 <body class="flex flex-col">
 
     <div id="screen-auth" class="flex items-center justify-center h-full p-4">
         <div class="md3-card p-8 w-full max-w-sm text-center">
-            <div class="flex justify-center gap-4 mb-6 text-blue-600">
-                <span class="material-icons-outlined text-4xl">face</span>
-                <span class="material-icons-outlined text-4xl">fingerprint</span>
-            </div>
-            <h1 class="text-2xl font-bold mb-8">Mourish Secure</h1>
-            
+            <h1 class="text-2xl font-bold mb-8 text-blue-900">Mourish Secure</h1>
             <div class="space-y-4">
-                <button id="btn-biometric" class="btn-main flex items-center justify-center gap-2 disabled:opacity-30" disabled>
-                    <span class="material-icons-outlined">sensors</span> SCAN BIOMETRIC
-                </button>
-                <div class="flex items-center py-2 text-gray-300">
-                    <div class="flex-grow border-t"></div><span class="px-3 text-[10px] font-bold">OR PASSWORD</span><div class="flex-grow border-t"></div>
+                <input type="number" id="login-num" placeholder="User Number" class="input-field text-center">
+                <input type="password" id="login-pass" placeholder="Password" class="input-field text-center">
+                <button id="btn-pass-login" class="btn-main">Login with Password</button>
+                
+                <div class="flex items-center gap-2 py-2">
+                    <div class="flex-grow border-t"></div><span class="text-[10px] text-gray-400 font-bold uppercase">Or Use Biometrics</span><div class="flex-grow border-t"></div>
                 </div>
-                <input type="password" id="pass-input" placeholder="Desktop Password" class="input-field text-center">
-                <button id="btn-pass-login" class="text-blue-600 font-bold text-sm">LOGIN</button>
+
+                <button id="btn-passkey-login" class="btn-tonal flex items-center justify-center gap-2">
+                    <span class="material-icons-outlined">fingerprint</span> Login with Passkey
+                </button>
             </div>
-            <button id="btn-show-reg" class="mt-10 text-xs text-gray-400 underline">Register New Device</button>
+            <button id="btn-show-reg" class="mt-8 text-xs text-gray-400 underline">Register New Device</button>
         </div>
     </div>
 
-    <div id="modal-reg" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-[100]">
-        <div class="bg-white w-full max-w-sm rounded-[32px] p-8 shadow-2xl">
-            <h2 class="text-xl font-bold mb-6 text-center">Setup Identity</h2>
+    <div id="modal-reg" class="md3-modal">
+        <div class="bg-white p-8 rounded-[32px] w-full max-w-sm shadow-2xl text-center">
+            <h2 class="text-xl font-bold mb-4">Create Account</h2>
             <input type="number" id="reg-num" placeholder="Your Number" class="input-field mb-3">
             <input type="password" id="reg-pass" placeholder="Create Password" class="input-field mb-6">
-            <button id="btn-finish-reg" class="btn-main">ACTIVATE</button>
-            <button onclick="document.getElementById('modal-reg').classList.add('hidden')" class="w-full mt-4 text-gray-400 text-sm">Cancel</button>
+            <button id="btn-finish-reg" class="btn-main mb-3">Register & Create Passkey</button>
+            <button onclick="toggleModal('modal-reg', false)" class="text-gray-400 text-sm">Cancel</button>
         </div>
     </div>
 
     <div id="screen-chat" class="hidden flex h-full w-full">
-        <aside id="sidebar" class="w-full sm:w-80 bg-white border-r border-gray-100 flex flex-col shrink-0">
-            <div class="p-4 border-b flex items-center justify-between">
-                <div class="w-10 h-10 rounded-full bg-blue-700 text-white flex items-center justify-center font-bold" id="my-avatar">M</div>
-                <button id="btn-add" class="text-blue-700 bg-blue-50 p-2 rounded-xl"><span class="material-icons-outlined">person_add</span></button>
+        <aside id="sidebar" class="w-full sm:w-80 bg-white border-r flex flex-col relative">
+            <div class="p-4 flex items-center justify-between border-b">
+                <div id="my-avatar" onclick="document.getElementById('file-input').click()" class="w-12 h-12 rounded-full bg-blue-600 text-white flex items-center justify-center cursor-pointer bg-cover bg-center font-bold overflow-hidden">M</div>
+                <input type="file" id="file-input" class="hidden" accept="image/*">
+                <span class="font-bold text-blue-900">Mourish</span>
             </div>
-            <div id="contact-list" class="flex-1 overflow-y-auto p-4 space-y-2"></div>
+            <div id="contact-list" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+            <button id="fab-add" class="md3-fab flex items-center gap-2"><span class="material-icons-outlined">chat</span><span class="font-bold text-sm">New Chat</span></button>
         </aside>
 
-        <main id="chat-window" class="hidden sm:flex flex-1 flex flex-col bg-[#f8faff]">
+        <main id="chat-window" class="hidden sm:flex flex-1 flex-col bg-[#f8faff]">
             <header class="p-4 bg-white border-b flex items-center gap-3">
-                <button onclick="closeChat()" class="sm:hidden p-2 -ml-2"><span class="material-icons-outlined">arrow_back</span></button>
-                <div id="active-avatar" class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold">?</div>
+                <button onclick="closeChat()" class="sm:hidden p-2"><span class="material-icons-outlined">arrow_back</span></button>
+                <div id="active-avatar" class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center font-bold bg-cover bg-center overflow-hidden">?</div>
                 <div>
                     <h2 id="active-name" class="font-bold text-sm">Chat</h2>
-                    <p id="active-status" class="text-[10px] text-gray-400 font-bold">Offline</p>
+                    <div id="typing-indicator" class="hidden flex items-center gap-1 mt-1">
+                        <span class="text-[10px] text-blue-600 font-bold italic">typing</span>
+                        <div class="flex gap-1"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>
+                    </div>
                 </div>
             </header>
             <div id="msg-container" class="flex-1 overflow-y-auto p-4 space-y-3 flex flex-col"></div>
             <footer class="p-4 bg-white border-t">
-                <div class="flex items-center gap-2 bg-gray-100 rounded-2xl px-4">
-                    <input id="msg-input" type="text" placeholder="Message..." class="flex-1 bg-transparent py-4 outline-none text-sm">
+                <div class="flex items-center gap-2 bg-gray-100 rounded-full px-5">
+                    <input id="msg-input" type="text" placeholder="Type a message..." class="flex-1 bg-transparent py-4 outline-none text-sm">
                     <button id="btn-send" class="text-blue-700 p-2"><span class="material-icons-outlined">send</span></button>
                 </div>
             </footer>
         </main>
     </div>
 
+    <div id="modal-add" class="md3-modal">
+        <div class="bg-white p-6 rounded-[28px] w-full max-w-xs shadow-2xl text-center">
+            <h3 class="font-bold mb-4">Add Friend</h3>
+            <input type="number" id="new-contact-num" placeholder="Number" class="input-field mb-4">
+            <button id="btn-confirm-add" class="btn-main mb-2">Add Contact</button>
+            <button onclick="toggleModal('modal-add', false)" class="text-sm text-gray-400">Cancel</button>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
-        import { getDatabase, ref, set, get, push, onChildAdded, onValue, onDisconnect, off } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-database.js";
+        import { getDatabase, ref, set, get, push, onChildAdded, onValue, onDisconnect, off, update } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyA5MK9EL8jdwzkc__Wqvra3KD8_aYrIsZQ",
@@ -108,88 +126,119 @@
         const db = getDatabase(app);
         let myNum, activeChatNum, currentChatRef;
 
-        // AUTH CHECK
-        if (localStorage.getItem('mourish_credential_id')) document.getElementById('btn-biometric').disabled = false;
+        const toggleModal = (id, show) => document.getElementById(id).classList.toggle('active', show);
+        document.getElementById('btn-show-reg').onclick = () => toggleModal('modal-reg', true);
+        document.getElementById('fab-add').onclick = () => toggleModal('modal-add', true);
 
-        document.getElementById('btn-biometric').onclick = async () => {
-            try {
-                const savedId = localStorage.getItem('mourish_credential_id');
-                const assertion = await navigator.credentials.get({
-                    publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: [{ id: Uint8Array.from(atob(savedId), c => c.charCodeAt(0)), type: 'public-key' }], userVerification: "required" }
-                });
-                if (assertion) { myNum = localStorage.getItem('mourish_user_num'); enterApp(); }
-            } catch (e) { alert("Biometric Error"); }
-        };
+        // --- WEB AUTH / PASSKEY LOGIC ---
 
-        document.getElementById('btn-pass-login').onclick = async () => {
-            const num = localStorage.getItem('mourish_user_num');
-            const pass = document.getElementById('pass-input').value;
-            if(!num) return alert("Register first");
-            const snap = await get(ref(db, `users/${num}`));
-            if(snap.exists() && snap.val().password === pass) { myNum = num; enterApp(); }
-            else alert("Wrong password");
-        };
-
-        document.getElementById('btn-show-reg').onclick = () => document.getElementById('modal-reg').classList.remove('hidden');
-
+        // 1. Create Passkey during Registration
         document.getElementById('btn-finish-reg').onclick = async () => {
             const num = document.getElementById('reg-num').value;
             const pass = document.getElementById('reg-pass').value;
+            if(!num || !pass) return alert("Fill all fields");
+
             try {
-                const cred = await navigator.credentials.create({
+                const challenge = crypto.getRandomValues(new Uint8Array(32));
+                const userId = crypto.getRandomValues(new Uint8Array(16));
+                
+                const credential = await navigator.credentials.create({
                     publicKey: {
-                        challenge: crypto.getRandomValues(new Uint8Array(32)),
-                        rp: { name: "Mourish Chat", id: window.location.hostname },
-                        user: { id: crypto.getRandomValues(new Uint8Array(16)), name: num, displayName: num },
+                        challenge,
+                        rp: { name: "Mourish Secure", id: window.location.hostname },
+                        user: { id: userId, name: num, displayName: num },
                         pubKeyCredParams: [{ alg: -7, type: "public-key" }],
-                        authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" }
+                        authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+                        timeout: 60000
                     }
                 });
-                localStorage.setItem('mourish_credential_id', btoa(String.fromCharCode(...new Uint8Array(cred.rawId))));
-                localStorage.setItem('mourish_user_num', num);
-                await set(ref(db, `users/${num}`), { password: pass });
+
+                // Store Credential ID locally to identify which key to use for login later
+                const credId = btoa(String.fromCharCode(...new Uint8Array(credential.rawId)));
+                localStorage.setItem(`mourish_cred_${num}`, credId);
+                localStorage.setItem('mourish_last_user', num);
+
+                await set(ref(db, `users/${num}`), { password: pass, photo: "" });
+                alert("Account & Passkey Created!");
                 location.reload();
-            } catch (e) { alert("Setup failed"); }
+            } catch (err) {
+                console.error(err);
+                alert("Passkey registration failed, but account created with password.");
+                await set(ref(db, `users/${num}`), { password: pass, photo: "" });
+                location.reload();
+            }
+        };
+
+        // 2. Login with Passkey
+        document.getElementById('btn-passkey-login').onclick = async () => {
+            const lastUser = localStorage.getItem('mourish_last_user');
+            const credId = localStorage.getItem(`mourish_cred_${lastUser}`);
+            
+            if (!credId) return alert("No passkey found for this device. Please login with password first.");
+
+            try {
+                const assertion = await navigator.credentials.get({
+                    publicKey: {
+                        challenge: crypto.getRandomValues(new Uint8Array(32)),
+                        allowCredentials: [{
+                            id: Uint8Array.from(atob(credId), c => c.charCodeAt(0)),
+                            type: 'public-key'
+                        }],
+                        userVerification: "required"
+                    }
+                });
+
+                if (assertion) {
+                    myNum = lastUser;
+                    enterApp();
+                }
+            } catch (err) {
+                alert("Biometric verification failed.");
+            }
+        };
+
+        // Standard Login
+        document.getElementById('btn-pass-login').onclick = async () => {
+            const num = document.getElementById('login-num').value;
+            const pass = document.getElementById('login-pass').value;
+            const snap = await get(ref(db, `users/${num}`));
+            if(snap.exists() && snap.val().password === pass) {
+                myNum = num;
+                localStorage.setItem('mourish_last_user', num); // Save for passkey identification
+                enterApp();
+            } else alert("Invalid credentials");
         };
 
         function enterApp() {
             document.getElementById('screen-auth').classList.add('hidden');
             document.getElementById('screen-chat').classList.remove('hidden');
-            document.getElementById('my-avatar').innerText = myNum.substring(0,1);
-            onValue(ref(db, ".info/connected"), (snap) => {
-                if(snap.val()) {
-                    onDisconnect(ref(db, `status/${myNum}`)).set("offline");
-                    set(ref(db, `status/${myNum}`), "online");
-                }
+            onValue(ref(db, `users/${myNum}`), (s) => {
+                const img = s.val()?.photo;
+                if(img) { document.getElementById('my-avatar').style.backgroundImage = `url(${img})`; document.getElementById('my-avatar').innerText = ""; }
             });
+            set(ref(db, `status/${myNum}`), "online");
         }
 
-        document.getElementById('btn-add').onclick = () => {
-            const f = prompt("Friend's Number:");
-            if(f && f !== myNum) addContact(f);
+        // Add Friend & Chat logic remains same as previous version...
+        document.getElementById('btn-confirm-add').onclick = async () => {
+            const num = document.getElementById('new-contact-num').value;
+            const snap = await get(ref(db, `users/${num}`));
+            if(snap.exists()) { addContactUI(num); toggleModal('modal-add', false); }
+            else alert("User not found");
         };
 
-        function addContact(num) {
+        function addContactUI(num) {
             const div = document.createElement('div');
-            div.className = "p-4 bg-gray-50 rounded-2xl flex items-center gap-3 cursor-pointer sidebar-item relative";
-            div.innerHTML = `<div class="relative">
-                <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center font-bold text-blue-700">${num.substring(0,1)}</div>
-                <div id="dot-${num}" class="status-dot offline"></div>
-            </div><p class="font-bold text-sm">${num}</p>`;
+            div.className = "p-4 bg-blue-50 rounded-[20px] flex items-center gap-3 cursor-pointer";
+            div.innerHTML = `<div id="avatar-${num}" class="w-10 h-10 bg-white rounded-full flex items-center justify-center font-bold text-blue-700 bg-cover bg-center">${num[0]}</div><p class="font-bold text-sm">${num}</p>`;
             div.onclick = () => openChat(num);
             document.getElementById('contact-list').appendChild(div);
-
-            onValue(ref(db, `status/${num}`), (s) => {
-                const dot = document.getElementById(`dot-${num}`);
-                if(s.val() === "online") dot.classList.replace('offline', 'online');
-                else dot.classList.replace('online', 'offline');
-            });
         }
 
         function openChat(num) {
             activeChatNum = num;
-            const win = document.getElementById('chat-window');
-            win.classList.add('active'); win.classList.remove('hidden');
+            document.getElementById('chat-window').classList.add('flex');
+            document.getElementById('chat-window').classList.remove('hidden');
             document.getElementById('active-name').innerText = num;
             const roomId = [myNum, num].sort().join("_");
             const box = document.getElementById('msg-container');
@@ -197,14 +246,10 @@
             if (currentChatRef) off(currentChatRef);
             currentChatRef = ref(db, `private_chats/${roomId}`);
             onChildAdded(currentChatRef, (snap) => {
-                const m = snap.val();
-                const isMe = m.sender === myNum;
-                box.insertAdjacentHTML('beforeend', `<div class="${isMe ? 'chat-bubble-me' : 'chat-bubble-them'} p-3 max-w-[85%] text-sm shadow-sm">${m.text}</div>`);
+                box.insertAdjacentHTML('beforeend', `<div class="${snap.val().sender === myNum ? 'chat-bubble-me' : 'chat-bubble-them'} p-3 max-w-[75%] shadow-sm text-sm">${snap.val().text}</div>`);
                 box.scrollTop = box.scrollHeight;
             });
         }
-
-        window.closeChat = () => document.getElementById('chat-window').classList.remove('active', 'hidden');
 
         document.getElementById('btn-send').onclick = () => {
             const inp = document.getElementById('msg-input');
@@ -212,6 +257,9 @@
             push(ref(db, `private_chats/${[myNum, activeChatNum].sort().join("_")}`), { sender: myNum, text: inp.value });
             inp.value = "";
         };
+
+        window.closeChat = () => document.getElementById('chat-window').classList.add('hidden');
+        window.toggleModal = toggleModal;
     </script>
 </body>
 </html>
